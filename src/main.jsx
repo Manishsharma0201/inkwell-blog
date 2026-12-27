@@ -22,59 +22,19 @@ const router = createBrowserRouter([
     path: "/",
     element: <App />,
     children: [
-        {
-            path: "/",
-            element: <Home />,
-        },
-        {
-            path: "/login",
-            element: (
-                <AuthLayout authentication={false}>
-                    <Login />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/signup",
-            element: (
-                <AuthLayout authentication={false}>
-                    <Signup />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/all-posts",
-            element: (
-                <AuthLayout authentication>
-                    {" "}
-                    <AllPosts />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/add-post",
-            element: (
-                <AuthLayout authentication>
-                    {" "}
-                    <AddPost />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/edit-post/:slug",
-            element: (
-                <AuthLayout authentication>
-                    {" "}
-                    <EditPost />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/post/:slug",
-            element: <Post />,
-        },
-    ],
-},
+      {element: <AuthLayout authentication={false}/>, children: [
+        {path: 'login', element: <Login/>},
+        {path: 'signup', element: <Signup/>}
+      ]},
+      {element: <AuthLayout/>, children: [
+        {index: true, element: <Home/>},
+        {path: 'all-posts', element: <AllPosts/>},
+        {path: 'add-post', element: <AddPost/>},
+        {path: 'edit-post/:slug', element: <EditPost/>},
+        {path: 'post/:slug', element: <Post/>}
+      ]}
+    ]
+  }
 ])
 
 ReactDOM.createRoot(document.getElementById('root')).render(
