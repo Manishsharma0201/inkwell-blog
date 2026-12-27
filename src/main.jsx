@@ -1,4 +1,4 @@
-import { StrictMode, lazy, Suspense } from "react";
+import { StrictMode, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import {
@@ -12,10 +12,7 @@ import AuthLayout from "./components/AuthLayout";
 import Account from "./pages/Account";
 import "./index.css";
 import "./features.css";
-const Home = lazy(() => import("./pages/Home"));
-const Post = lazy(() => import("./pages/Post"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Write = lazy(() => import("./components/post-form/PostForm"));
+import { Home, Post, Write, Dashboard } from "./routes";
 const router = createBrowserRouter([
   {
     path: "/",

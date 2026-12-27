@@ -1,3 +1,4 @@
+import useDraft from "../../useDraft";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Editor } from "@tinymce/tinymce-react";
@@ -26,12 +27,19 @@ function Existing({ slug }) {
 function Composer({ post }) {
   const user = useUser();
   const navigate = useNavigate();
-  const [title, setTitle] = useState(post?.title || "");
-  const [content, write] = useState(post?.content || "");
-  const [status, change] = useState(post?.status || "inactive");
   const [image, select] = useState();
   const [url, preview] = useState();
   const [busy, wait] = useState(false);
+  const { draft, update, backup, resolve, finish, message } = useDraft(
+    user.$id,
+    post,
+    image,
+    busy,
+  );
+  const { title, content, status } = draft;
+  const setTitle = (title) => update({ title });
+  const write = (content) => update({ content });
+  const change = (status) => update({ status });
   const [error, report] = useState("");
   const [source, toggle] = useState(!import.meta.env.VITE_TINYMCE_API_KEY);
   const [reading, read] = useState(false);
@@ -71,6 +79,7 @@ function Composer({ post }) {
         service
           .deleteFile(post.featuredImage)
           .catch(() => console.warn("Old cover still in storage"));
+      finish();
       navigate("/post/" + result.$id, { replace: true });
     } catch (e) {
       if (!uploaded && !image && post?.featuredImage && post.status !== status)
@@ -82,9 +91,27 @@ function Composer({ post }) {
       wait(false);
     }
   }
+  if (backup)
+    return (
+      <section>
+        <small>Local draft</small>
+        <h1>Resume writing?</h1>
+        <p>
+          Recover the last text saved in this browser or discard it and start
+          from the server version. Choose any unsaved cover again.
+        </p>
+        <div className="actions">
+          <button className="primary" onClick={() => resolve(true)}>
+            Restore draft
+          </button>
+          <button onClick={() => resolve(false)}>Discard local copy</button>
+        </div>
+      </section>
+    );
   return (
     <form className="editor" onSubmit={save}>
       <small>Writing desk</small>
+      <span role="status">{message}</span>
       <h1>{post ? "Edit story" : "New story"}</h1>
       <div className="actions">
         <span>
