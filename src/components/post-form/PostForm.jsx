@@ -1,3 +1,4 @@
+import SourceEditor from "../SourceEditor";
 import useDraft from "../../useDraft";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -63,24 +64,19 @@ function Composer({ post }) {
     wait(true);
     report("");
     let uploaded;
+    let result;
     try {
       if (image) uploaded = await service.uploadFile(image, user.$id, status);
       const featuredImage = uploaded?.$id || post.featuredImage;
       if (!uploaded && post.status !== status)
         await service.setAccess(featuredImage, user.$id, status);
-      const result = await service.save(post?.$id, {
+      result = await service.save(post?.$id, {
         title: title.trim(),
         content: sanitize(content),
         status,
         userId: user.$id,
         featuredImage,
       });
-      if (uploaded && post?.featuredImage)
-        service
-          .deleteFile(post.featuredImage)
-          .catch(() => console.warn("Old cover still in storage"));
-      finish();
-      navigate("/post/" + result.$id, { replace: true });
     } catch (e) {
       if (!uploaded && !image && post?.featuredImage && post.status !== status)
         await service
@@ -89,7 +85,14 @@ function Composer({ post }) {
       if (uploaded) await service.deleteFile(uploaded.$id).catch(() => {});
       report(e.message || "Could not save. Please retry.");
       wait(false);
+      return;
     }
+    if (uploaded && post?.featuredImage)
+      service
+        .deleteFile(post.featuredImage)
+        .catch(() => console.warn("Old cover still in storage"));
+    finish();
+    navigate("/post/" + result.$id, { replace: true });
   }
   if (backup)
     return (
@@ -157,13 +160,7 @@ function Composer({ post }) {
             </button>
           )}
           {source ? (
-            <label>
-              Story (HTML or plain text)
-              <textarea
-                value={content}
-                onChange={(e) => write(e.target.value)}
-              />
-            </label>
+            <SourceEditor content={content} write={write} />
           ) : (
             <Editor
               apiKey={import.meta.env.VITE_TINYMCE_API_KEY}

@@ -2,6 +2,8 @@
 
 A members-only journal built with React, Redux Toolkit, React Router and Appwrite. Writers can preview posts, save drafts and publish. Readers can filter by hashtags, bookmark stories and return to recent reads.
 
+![Inkwell sign-in with the landscape illustration](docs/sign-in.png)
+
 ## Run locally
 
 Use Node 22 or 24 and npm. Keep an existing working .env file. For a new checkout, copy .env.example to .env and supply the five Appwrite client settings. Never put server secrets in VITE_ variables.

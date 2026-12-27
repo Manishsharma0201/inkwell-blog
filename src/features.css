@@ -236,3 +236,6 @@ aside {
     transition: none !important;
   }
 }
+.prose {
+  white-space: pre-line;
+}

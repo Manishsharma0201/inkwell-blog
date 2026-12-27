@@ -274,3 +274,13 @@ form .primary {
     display: none;
   }
 }
+@media (max-width: 760px) {
+  .art {
+    background-image:
+      linear-gradient(90deg, #f2edd8 0%, #f2edd8de 40%, transparent 75%),
+      url("/landscape.svg");
+    background-position:
+      center,
+      center 51%;
+  }
+}

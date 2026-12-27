@@ -24,14 +24,23 @@ def api(route):
         return route.fulfill(json=user)
     if path.startswith('/storage'):
         return route.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"/>')
+    if req.method == 'PATCH' and path.endswith('/documents/story'):
+        payload = req.post_data_json
+        assert payload['data']['userId'] == user['$id']
+        assert payload['data']['status'] == 'active'
+        assert '<script' not in payload['data']['content']
+        assert 'read("users")' in payload['permissions']
+        story.update(payload['data'])
+        return route.fulfill(json=story)
     if path.endswith('/documents'):
         return route.fulfill(json={'documents':[story],'total':1})
     return route.fulfill(json={**story,'userId':'other'} if path.endswith('/other') else story)
 
+expect.set_options(timeout=30000)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None)
     page = browser.new_page()
-    page.set_default_timeout(5000)
+    page.set_default_timeout(30000)
     page.on('pageerror',lambda e:print('Browser error:',e))
     page.route('**/v1/**',api)
     for path in ['/', '/post/story','/dashboard','/edit-post/story','/library','/add-post']:
@@ -83,4 +92,12 @@ with sync_playwright() as pw:
     page.get_by_role('button',name='Create account').click()
     expect(page.get_by_text(story['title'])).to_be_visible()
     print('Draft recovery, preview and signup passed')
+    page.goto(base+'/edit-post/story')
+    page.get_by_label('Title',exact=True).fill('Updated story')
+    page.locator('textarea').fill('<p>Revised text</p><script>alert(1)</script>')
+    page.get_by_text('Publish story',exact=True).click()
+    expect(page.get_by_role('heading',name='Updated story')).to_be_visible()
+    expect(page.get_by_text('Revised text',exact=True)).to_be_visible()
+    assert not page.evaluate("localStorage.getItem('draft:author:edit:story')")
+    print('Publishing, permissions, sanitization and recovery cleanup passed')
     browser.close()

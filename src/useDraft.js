@@ -14,6 +14,19 @@ export default function useDraft(userId, post, image, busy) {
   const saved = useRef(false);
   const value = JSON.stringify(draft);
   const dirty = value !== initial;
+  const pending = useRef(null);
+  useEffect(
+    () => () => {
+      if (pending.current && !saved.current) {
+        try {
+          localStorage.setItem(key, pending.current);
+        } catch {
+          // Storage may be unavailable during teardown.
+        }
+      }
+    },
+    [key],
+  );
   const blocker = useBlocker(
     ({ nextLocation }) =>
       nextLocation.pathname !== "/login" &&
@@ -33,6 +46,7 @@ export default function useDraft(userId, post, image, busy) {
   }, [blocker, busy]);
   useEffect(() => {
     if (backup) return;
+    pending.current = dirty ? value : null;
     if (!dirty) {
       localStorage.removeItem(key);
       notify("");
@@ -61,11 +75,6 @@ export default function useDraft(userId, post, image, busy) {
       clearTimeout(timer);
       window.removeEventListener("pagehide", persist);
       window.removeEventListener("beforeunload", warn);
-      try {
-        persist();
-      } catch {
-        /* Storage may be unavailable during teardown. */
-      }
     };
   }, [key, dirty, value, backup]);
   function resolve(restore) {
