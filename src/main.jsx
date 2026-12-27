@@ -6,11 +6,11 @@ import { Provider } from 'react-redux'
 import store from './store/store.js'
 import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 import Home from './pages/Home.jsx'
-import { AuthLayout, Login } from './components/index.js'
+import AuthLayout from "./components/AuthLayout"
+import Account from "./pages/Account"
 
 
 import AddPost from "./pages/AddPost";
-import Signup from './pages/Signup'
 import EditPost from "./pages/EditPost";
 
 import Post from "./pages/Post";
@@ -23,8 +23,8 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       {element: <AuthLayout authentication={false}/>, children: [
-        {path: 'login', element: <Login/>},
-        {path: 'signup', element: <Signup/>}
+        {path: 'login', element: <Account key="login"/>},
+        {path: 'signup', element: <Account key="signup"/>}
       ]},
       {element: <AuthLayout/>, children: [
         {index: true, element: <Home/>},
