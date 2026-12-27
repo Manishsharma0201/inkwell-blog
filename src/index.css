@@ -1,58 +1,276 @@
-@import '@fontsource/dm-sans/latin-400.css';
-@import '@fontsource/dm-sans/latin-600.css';
-@import '@fontsource/lora/latin-500.css';
-@import '@fontsource/lora/latin-500-italic.css';
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-600.css";
+@import "@fontsource/lora/latin-500.css";
+@import "@fontsource/lora/latin-500-italic.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root{--paper:#faf9f4;--ink:#172f28;--muted:#57675d;--accent:#215944;--soft:#e8eee5;--line:#d6dcd1;--rust:#a3401e;--card:#fffefa;font:16px "DM Sans",sans-serif;background:var(--paper);color:var(--ink)}
-:root[data-theme=dark]{color-scheme:dark;--paper:#13221f;--ink:#f0f0e7;--muted:#b5c5bd;--line:#36504a;--card:#1b302a;--soft:#284139;--accent:#a4dfb7;--rust:#ffae81}
-main,nav{width:min(1160px,92%);margin:auto}
-main{padding:clamp(24px,5vw,70px) 0}
-header{border-bottom:1px solid var(--line)}
-nav,.links,.row,.brand,.primary,button,.actions{display:flex;align-items:center;gap:1rem}
-nav{min-height:80px;font-size:.92rem}
-.brand{font:500 1.85rem Lora,serif;letter-spacing:-1.5px;gap:8px;margin-right:auto}
-.brand svg{width:31px;height:31px}
-.links{margin-right:auto;gap:2rem}
-a:hover,button:hover,.active{color:var(--rust)}
-button,.primary{gap:8px;font-weight:600;justify-content:center;padding:.55rem .7rem;border-radius:9px;transition:background .2s}
-button:hover,.active{background:var(--soft)}
-.links a{padding:.45rem;border-radius:8px}
-.primary{background:var(--accent);color:var(--paper);padding:.75rem 1.3rem}
-.primary:hover{background:var(--ink);color:var(--paper)}
-button:disabled{opacity:.55;cursor:default}
-svg{width:19px;height:19px;flex:none}
-h1,h2,h3{font:500 clamp(2.35rem,4.2vw,3.9rem)/1.14 Lora,serif;letter-spacing:-.045em;overflow-wrap:anywhere}
-h2{font-size:clamp(1.55rem,2.7vw,2.35rem)}
-h3{font-size:1.4rem;letter-spacing:-.025em}
-small,.art span{display:block;color:var(--rust);text-transform:uppercase;font-size:.73rem;font-weight:600;letter-spacing:.16em;margin-bottom:1rem}
-p{color:var(--muted);line-height:1.65;margin:1rem 0}
-p a,.prose a{text-decoration:underline;text-underline-offset:4px;color:var(--accent);font-weight:600}
-label{display:block;font-weight:600;font-size:.92rem;margin:1.2rem 0}
-input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:9px;font:400 1rem "DM Sans";padding:.86rem 1rem;min-width:0;max-width:100%;color:var(--ink)}
-input,textarea,label select{width:100%;display:block;margin-top:7px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-[role=alert]{color:var(--rust)}
-.account{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:6%;min-height:68vh}
-.art{background:#efe5cd url(/landscape.svg) center/cover;aspect-ratio:600/760;border-radius:18px;color:#143e33;padding:10%}
-.art h1{font-size:clamp(2rem,4.4vw,4rem)}
-.art span{color:#883c22}
-.account form{max-width:390px;width:100%;margin:auto}
-.account form h1{font-size:clamp(2rem,4vw,3rem)}
-.account form p{margin:.65rem 0 2rem}
-.account form p:last-child{text-align:center;margin:1.6rem 0 0;font-size:.92rem}
-.password{position:relative}
-.password button{position:absolute;right:6px;top:6px}
-.password input{padding-right:50px}
-form .primary{width:100%;padding:1rem}
-@media(max-width:760px){
-nav{flex-wrap:wrap;padding:14px 0;gap:6px}
-.links{order:4;width:100%;justify-content:center;gap:12px}
-.brand{font-size:1.48rem}
-nav button,nav .primary{padding:8px;font-size:.8rem}
-.account{display:flex;flex-direction:column;gap:32px}
-.art{width:100%;aspect-ratio:auto;background-position:center 53%;padding:24px;background-size:100% auto}
-.art h1{font-size:1.8rem;text-shadow:0 0 14px #fff9de}
-.art span{display:none}
+:root {
+  --paper: #faf9f4;
+  --ink: #172f28;
+  --muted: #57675d;
+  --accent: #215944;
+  --soft: #e8eee5;
+  --line: #d6dcd1;
+  --rust: #a3401e;
+  --card: #fffefa;
+  font:
+    16px "DM Sans",
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #13221f;
+  --ink: #f0f0e7;
+  --muted: #b5c5bd;
+  --line: #36504a;
+  --card: #1b302a;
+  --soft: #284139;
+  --accent: #a4dfb7;
+  --rust: #ffae81;
+}
+main,
+nav {
+  width: min(1160px, 92%);
+  margin: auto;
+}
+main {
+  padding: clamp(24px, 5vw, 70px) 0;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+nav,
+.links,
+.row,
+.brand,
+.primary,
+button,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+nav {
+  min-height: 80px;
+  font-size: 0.92rem;
+}
+.brand {
+  font:
+    500 1.85rem Lora,
+    serif;
+  letter-spacing: -1.5px;
+  gap: 8px;
+  margin-right: auto;
+}
+.brand svg {
+  width: 31px;
+  height: 31px;
+}
+.links {
+  margin-right: auto;
+  gap: 2rem;
+}
+a:hover,
+button:hover,
+.active {
+  color: var(--rust);
+}
+button,
+.primary {
+  gap: 8px;
+  font-weight: 600;
+  justify-content: center;
+  padding: 0.55rem 0.7rem;
+  border-radius: 9px;
+  transition: background 0.2s;
+}
+button:hover,
+.active {
+  background: var(--soft);
+}
+.links a {
+  padding: 0.45rem;
+  border-radius: 8px;
+}
+.primary {
+  background: var(--accent);
+  color: var(--paper);
+  padding: 0.75rem 1.3rem;
+}
+.primary:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+h1,
+h2,
+h3 {
+  font:
+    500 clamp(2.35rem, 4.2vw, 3.9rem)/1.14 Lora,
+    serif;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: clamp(1.55rem, 2.7vw, 2.35rem);
+}
+h3 {
+  font-size: 1.4rem;
+  letter-spacing: -0.025em;
+}
+small,
+.art span {
+  display: block;
+  color: var(--rust);
+  text-transform: uppercase;
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  margin-bottom: 1rem;
+}
+p {
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 1rem 0;
+}
+p a,
+.prose a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin: 1.2rem 0;
+}
+input,
+select,
+textarea {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: 400 1rem "DM Sans";
+  padding: 0.86rem 1rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+}
+input,
+textarea,
+label select {
+  width: 100%;
+  display: block;
+  margin-top: 7px;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[role="alert"] {
+  color: var(--rust);
+}
+.account {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: 6%;
+  min-height: 68vh;
+}
+.art {
+  background: #efe5cd url(/landscape.svg) center/cover;
+  aspect-ratio: 600/760;
+  border-radius: 18px;
+  color: #143e33;
+  padding: 10%;
+}
+.art h1 {
+  font-size: clamp(2rem, 4.4vw, 4rem);
+}
+.art span {
+  color: #883c22;
+}
+.account form {
+  max-width: 390px;
+  width: 100%;
+  margin: auto;
+}
+.account form h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.account form p {
+  margin: 0.65rem 0 2rem;
+}
+.account form p:last-child {
+  text-align: center;
+  margin: 1.6rem 0 0;
+  font-size: 0.92rem;
+}
+.password {
+  position: relative;
+}
+.password button {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+}
+.password input {
+  padding-right: 50px;
+}
+form .primary {
+  width: 100%;
+  padding: 1rem;
+}
+@media (max-width: 760px) {
+  nav {
+    flex-wrap: wrap;
+    padding: 14px 0;
+    gap: 6px;
+  }
+  .links {
+    order: 4;
+    width: 100%;
+    justify-content: center;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 1.48rem;
+  }
+  nav button,
+  nav .primary {
+    padding: 8px;
+    font-size: 0.8rem;
+  }
+  .account {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .art {
+    width: 100%;
+    aspect-ratio: auto;
+    background-position: center 53%;
+    padding: 24px;
+    background-size: 100% auto;
+  }
+  .art h1 {
+    font-size: 1.8rem;
+    text-shadow: 0 0 14px #fff9de;
+  }
+  .art span {
+    display: none;
+  }
 }
