@@ -1,137 +1,82 @@
-import conf from '../conf/conf.js';
-import { Client, ID, Databases, Storage, Query } from "appwrite";
+import conf from "../conf/conf";
+import {
+  Client,
+  ID,
+  Databases,
+  Storage,
+  Query,
+  Permission,
+  Role,
+} from "appwrite";
+const client = new Client()
+  .setEndpoint(conf.appwriteUrl)
+  .setProject(conf.appwriteProjectId);
+const db = new Databases(client);
+const files = new Storage(client);
+const collection = [conf.appwriteDatabaseId, conf.appwriteCollectionId];
+const bucket = conf.appwriteBucketId;
 
-export class Service{
-    client = new Client();
-    databases;
-    bucket;
-    
-    constructor(){
-        this.client
-        .setEndpoint(conf.appwriteUrl)
-        .setProject(conf.appwriteProjectId);
-        this.databases = new Databases(this.client);
-        this.bucket = new Storage(this.client);
-    }
-
-    async createPost({title, slug, content, featuredImage, status, userId}){
-        try {
-            return await this.databases.createDocument(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                slug,
-                {
-                    title,
-                    content,
-                    featuredImage,
-                    status,
-                    userId,
-                }
-            )
-        } catch (error) {
-            console.log("Appwrite serive :: createPost :: error", error);
-        }
-    }
-
-    async updatePost(slug, {title, content, featuredImage, status}){
-        try {
-            return await this.databases.updateDocument(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                slug,
-                {
-                    title,
-                    content,
-                    featuredImage,
-                    status,
-
-                }
-            )
-        } catch (error) {
-            console.log("Appwrite serive :: updatePost :: error", error);
-        }
-    }
-
-    async deletePost(slug){
-        try {
-            await this.databases.deleteDocument(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                slug
-            
-            )
-            return true
-        } catch (error) {
-            console.log("Appwrite serive :: deletePost :: error", error);
-            return false
-        }
-    }
-
-    async getPost(slug){
-        try {
-            return await this.databases.getDocument(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                slug
-            
-            )
-        } catch (error) {
-            console.log("Appwrite serive :: getPost :: error", error);
-            return false
-        }
-    }
-
-    async getPosts(queries = [Query.equal("status", "active")]){
-        try {
-            return await this.databases.listDocuments(
-                conf.appwriteDatabaseId,
-                conf.appwriteCollectionId,
-                queries,
-                
-
-            )
-        } catch (error) {
-            console.log("Appwrite serive :: getPosts :: error", error);
-            return false
-        }
-    }
-
-    // file upload service
-
-    async uploadFile(file){
-        try {
-            return await this.bucket.createFile(
-                conf.appwriteBucketId,
-                ID.unique(),
-                file
-            )
-        } catch (error) {
-            console.log("Appwrite serive :: uploadFile :: error", error);
-            return false
-        }
-    }
-
-    async deleteFile(fileId){
-        try {
-            await this.bucket.deleteFile(
-                conf.appwriteBucketId,
-                fileId
-            )
-            return true
-        } catch (error) {
-            console.log("Appwrite serive :: deleteFile :: error", error);
-            return false
-        }
-    }
-
-    getFileView(fileId){
-        return this.bucket.getFileView(
-            conf.appwriteBucketId,
-            fileId
-        )
-    }
+async function request(operation) {
+  try {
+    return await operation;
+  } catch (error) {
+    if (error.code === 401) window.dispatchEvent(new Event("session-expired"));
+    throw error;
+  }
 }
-
-
-const service = new Service()
-export default service
+function permissions(userId, status) {
+  const author = Role.user(userId);
+  return [
+    Permission.read(status === "active" ? Role.users() : author),
+    Permission.update(author),
+    Permission.delete(author),
+  ];
+}
+export default {
+  async list(mine, userId) {
+    const result = [];
+    const filter = mine
+      ? Query.equal("userId", userId)
+      : Query.equal("status", "active");
+    let page;
+    do {
+      const queries = [filter, Query.orderDesc("$createdAt"), Query.limit(100)];
+      if (result.length) queries.push(Query.cursorAfter(result.at(-1).$id));
+      page = await request(db.listDocuments(...collection, queries));
+      result.push(...page.documents);
+    } while (page.documents.length === 100);
+    return result.filter((post) =>
+      mine ? post.userId === userId : post.status === "active",
+    );
+  },
+  getPost(id) {
+    return request(db.getDocument(...collection, id));
+  },
+  save(id, data) {
+    const access = permissions(data.userId, data.status);
+    return request(
+      id
+        ? db.updateDocument(...collection, id, data, access)
+        : db.createDocument(...collection, ID.unique(), data, access),
+    );
+  },
+  deletePost(id) {
+    return request(db.deleteDocument(...collection, id));
+  },
+  uploadFile(file, userId, status) {
+    return request(
+      files.createFile(bucket, ID.unique(), file, permissions(userId, status)),
+    );
+  },
+  setAccess(id, userId, status) {
+    return request(
+      files.updateFile(bucket, id, undefined, permissions(userId, status)),
+    );
+  },
+  deleteFile(id) {
+    return request(files.deleteFile(bucket, id));
+  },
+  getFileView(id) {
+    return files.getFileView(bucket, id).toString();
+  },
+};

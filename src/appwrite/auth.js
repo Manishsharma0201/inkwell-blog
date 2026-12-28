@@ -1,63 +1,32 @@
-import conf from '../conf/conf.js';
+import conf from "../conf/conf";
 import { Client, Account, ID } from "appwrite";
 
+const client = new Client()
+  .setEndpoint(conf.appwriteUrl)
+  .setProject(conf.appwriteProjectId);
+const account = new Account(client);
 
-export class AuthService {
-    client = new Client();
-    account;
-
-    constructor() {
-        this.client
-            .setEndpoint(conf.appwriteUrl)
-            .setProject(conf.appwriteProjectId);
-        this.account = new Account(this.client);
-            
+export default {
+  async createAccount({ email, password, name }) {
+    await account.create(ID.unique(), email, password, name);
+    return this.login({ email, password });
+  },
+  login({ email, password }) {
+    return account.createEmailSession(email, password);
+  },
+  async getCurrentUser() {
+    try {
+      return await account.get();
+    } catch (error) {
+      if (error.code === 401) return null;
+      throw error;
     }
-
-    async createAccount({email, password, name}) {
-        try {
-            const userAccount = await this.account.create(ID.unique(), email, password, name);
-            if (userAccount) {
-                // call another method
-                return this.login({email, password});
-            } else {
-               return  userAccount;
-            }
-        } catch (error) {
-            throw error;
-        }
+  },
+  async logout() {
+    try {
+      await account.deleteSession("current");
+    } catch (error) {
+      if (error.code !== 401) throw error;
     }
-
-    async login({email, password}) {
-        try {
-            return await this.account.createEmailSession(email, password);
-        } catch (error) {
-            throw error;
-        }
-    }
-
-    async getCurrentUser() {
-        try {
-            return await this.account.get();
-        } catch (error) {
-            console.log("Appwrite serive :: getCurrentUser :: error", error);
-        }
-
-        return null;
-    }
-
-    async logout() {
-
-        try {
-            await this.account.deleteSessions();
-        } catch (error) {
-            console.log("Appwrite serive :: logout :: error", error);
-        }
-    }
-}
-
-const authService = new AuthService();
-
-export default authService
-
-
+  },
+};

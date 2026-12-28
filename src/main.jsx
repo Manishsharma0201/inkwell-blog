@@ -1,86 +1,70 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
-import './index.css'
-import { Provider } from 'react-redux'
-import store from './store/store.js'
-import { RouterProvider, createBrowserRouter } from 'react-router-dom'
-import Home from './pages/Home.jsx'
-import { AuthLayout, Login } from './components/index.js'
-
-
-import AddPost from "./pages/AddPost";
-import Signup from './pages/Signup'
-import EditPost from "./pages/EditPost";
-
-import Post from "./pages/Post";
-
-import AllPosts from "./pages/AllPosts";
-
+import { StrictMode, Suspense } from "react";
+import ReactDOM from "react-dom/client";
+import { Provider } from "react-redux";
+import {
+  RouterProvider,
+  createBrowserRouter,
+  Navigate,
+} from "react-router-dom";
+import store from "./store/store";
+import App from "./App";
+import AuthLayout from "./components/AuthLayout";
+import Account from "./pages/Account";
+import "./index.css";
+import "./features.css";
+import { Home, Post, Write, Dashboard } from "./routes";
 const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
+    errorElement: (
+      <main>
+        <h1>Something went wrong</h1>
+        <p>
+          <a href="/">Return home</a>
+        </p>
+      </main>
+    ),
     children: [
-        {
-            path: "/",
-            element: <Home />,
-        },
-        {
-            path: "/login",
+      {
+        element: <AuthLayout authentication={false} />,
+        children: [
+          { path: "login", element: <Account key="login" /> },
+          { path: "signup", element: <Account key="signup" /> },
+        ],
+      },
+      {
+        element: <AuthLayout />,
+        children: [
+          { index: true, element: <Home key="discover" /> },
+          { path: "library", element: <Home key="library" /> },
+          { path: "all-posts", element: <Navigate replace to="/" /> },
+          { path: "dashboard", element: <Dashboard /> },
+          { path: "add-post", element: <Write /> },
+          { path: "edit-post/:slug", element: <Write /> },
+          { path: "post/:slug", element: <Post /> },
+          {
+            path: "*",
             element: (
-                <AuthLayout authentication={false}>
-                    <Login />
-                </AuthLayout>
+              <section className="empty">
+                <h1>Page not found</h1>
+                <p>
+                  <a href="/">Find a story</a>
+                </p>
+              </section>
             ),
-        },
-        {
-            path: "/signup",
-            element: (
-                <AuthLayout authentication={false}>
-                    <Signup />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/all-posts",
-            element: (
-                <AuthLayout authentication>
-                    {" "}
-                    <AllPosts />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/add-post",
-            element: (
-                <AuthLayout authentication>
-                    {" "}
-                    <AddPost />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/edit-post/:slug",
-            element: (
-                <AuthLayout authentication>
-                    {" "}
-                    <EditPost />
-                </AuthLayout>
-            ),
-        },
-        {
-            path: "/post/:slug",
-            element: <Post />,
-        },
+          },
+        ],
+      },
     ],
-},
-])
-
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
+  },
+]);
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <StrictMode>
     <Provider store={store}>
-    <RouterProvider router={router}/>
+      <Suspense fallback={<main role="status">Loading…</main>}>
+        <RouterProvider router={router} />
+      </Suspense>
     </Provider>
-  </React.StrictMode>,
-)
+  </StrictMode>,
+);

@@ -1,73 +1,52 @@
-import React from 'react'
-import {Container, Logo, LogoutBtn} from '../index'
-import { Link } from 'react-router-dom'
-import {useSelector} from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { Feather, Moon, Sun, PenLine } from "lucide-react";
+import LogoutBtn from "./LogoutBtn";
 
-function Header() {
-  const authStatus = useSelector((state) => state.auth.status)
-  const navigate = useNavigate()
-
-  const navItems = [
-    {
-      name: 'Home',
-      slug: "/",
-      active: true
-    }, 
-    {
-      name: "Login",
-      slug: "/login",
-      active: !authStatus,
-  },
-  {
-      name: "Signup",
-      slug: "/signup",
-      active: !authStatus,
-  },
-  {
-      name: "All Posts",
-      slug: "/all-posts",
-      active: authStatus,
-  },
-  {
-      name: "Add Post",
-      slug: "/add-post",
-      active: authStatus,
-  },
-  ]
-
-
+export default function Header() {
+  const location = useLocation();
+  const user = useSelector((s) => s.auth.userData);
+  const [dark, setDark] = useState(
+    document.documentElement.dataset.theme === "dark",
+  );
+  function toggle() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+    setDark(!dark);
+  }
   return (
-    <header className='py-3 shadow bg-gray-500'>
-      <Container>
-        <nav className='flex'>
-          <div className='mr-4'>
-            <Link to='/'>
-              <Logo width='70px'   />
-
-              </Link>
+    <header>
+      <nav>
+        <Link className="brand" to="/">
+          <Feather />
+          Inkwell
+        </Link>
+        {user && (
+          <div className="links">
+            <NavLink to="/">Discover</NavLink>
+            <NavLink to="/library">Library</NavLink>
+            <NavLink to="/dashboard">My posts</NavLink>
           </div>
-          <ul className='flex ml-auto'>
-            {navItems.map((item) => 
-            item.active ? (
-              <li key={item.name}>
-                <button
-                onClick={() => navigate(item.slug)}
-                className='inline-bock px-6 py-2 duration-200 hover:bg-blue-100 rounded-full'
-                >{item.name}</button>
-              </li>
-            ) : null
-            )}
-            {authStatus && (
-              <li>
-                <LogoutBtn />
-              </li>
-            )}
-          </ul>
-        </nav>
-        </Container>
+        )}
+        <button className="icon" aria-label="Switch theme" onClick={toggle}>
+          {dark ? <Sun /> : <Moon />}
+        </button>
+        {user ? (
+          <>
+            <Link className="primary" to="/add-post">
+              <PenLine />
+              Write
+            </Link>
+            <LogoutBtn />
+          </>
+        ) : (
+          <Link to={location.pathname === "/signup" ? "/login" : "/signup"}>
+            {location.pathname === "/signup" ? "Sign in" : "Join Inkwell"}
+          </Link>
+        )}
+      </nav>
     </header>
-  )
+  );
 }
-
-export default Header
